@@ -10,7 +10,7 @@ A model of [Mermaid](https://mermaid.js.org) diagrams for Pharo, their parser, a
 ```smalltalk
 Metacello new
 	baseline: 'Mermaid';
-	repository: 'github://NicolasAnquetil/Mermaid:master/src';
+	repository: 'github://NicolasAnquetil/pharo-mermaid:master/src';
 	load.
 ```
 
