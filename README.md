@@ -27,7 +27,29 @@ Groups: `Core` (model and parser, no graphics), `BlocView` (the Bloc view; loads
 
 Inspecting an `MmdFlowchart` also shows it in a *Flowchart* tab. `MmdFlowchartElement example` opens a demo.
 
-`MmdClassDiagram parse: aString` and `MmdFlowchart parse: aString` signal an `MmdParseError` with the line and column on invalid text.
+```smalltalk
+(MmdClassDiagram parse: 'classDiagram
+    Animal <|-- Duck
+    Animal <|-- Fish
+    Animal <|-- Zebra
+    Animal : +int age
+    Animal : +String gender
+    Animal: +isMammal()
+    Animal: +mate()
+    class Duck{
+        +String beakColor
+        +swim()
+        +quack()
+    }
+    class Fish{
+        -int sizeInFeet
+        -canEat()
+    }
+    class Zebra{
+        +bool is_wild
+        +run()
+    }') openInSpace.
+```
 
 ## Flowchart support
 
