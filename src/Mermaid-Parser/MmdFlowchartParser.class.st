@@ -227,7 +227,7 @@ MmdFlowchartParser >> parseNode [
 	id := self scanIdentifier.
 	id isEmpty ifTrue: [ self signalExpectedNode ].
 	node := diagram ensureNodeWithId: id.
-	(openSubgraphs notEmpty and: [ diagram allSubgraphs noneSatisfy: [ :each | each nodeIds includes: id ] ]) ifTrue: [
+	(openSubgraphs isNotEmpty and: [ diagram allSubgraphs noneSatisfy: [ :each | each nodeIds includes: id ] ]) ifTrue: [
 		openSubgraphs last addNodeId: id ].
 	(self peekString: '@{') ifTrue: [ self signalExpectedNode ].
 	self parseShapeOf: node.

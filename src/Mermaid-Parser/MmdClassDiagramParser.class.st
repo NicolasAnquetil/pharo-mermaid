@@ -35,10 +35,10 @@ MmdClassDiagramParser >> memberFrom: aString [
 
 	| rest visibility classifier open close returnType |
 	rest := aString.
-	(rest notEmpty and: [ '+-#~' includes: rest first ]) ifTrue: [
+	(rest isNotEmpty and: [ '+-#~' includes: rest first ]) ifTrue: [
 			visibility := rest first.
 			rest := rest allButFirst ].
-	(rest notEmpty and: [ '$*' includes: rest last ]) ifTrue: [
+	(rest isNotEmpty and: [ '$*' includes: rest last ]) ifTrue: [
 			classifier := rest last = $$
 				              ifTrue: [ #static ]
 				              ifFalse: [ #abstract ].
