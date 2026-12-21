@@ -159,7 +159,7 @@ MmdClassDiagramParserTest >> testBadDirection [
 direction UP'
 		line: 2
 		column: 11
-		reason: 'expected TB, BT, LR or RL'
+		reason: 'expected TB, TD, BT, LR or RL'
 ]
 
 { #category : 'tests - docs' }

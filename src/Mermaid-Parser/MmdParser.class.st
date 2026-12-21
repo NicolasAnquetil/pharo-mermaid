@@ -2,6 +2,8 @@
 I am the common part of the Mermaid parsers: I read the text a line at a time (`nextLine`, which skips blank lines and `%%` comments) and scan each line character by character from `position`, and I report errors as MmdParseError with the line and the column.
 
 My subclasses parse one kind of diagram each: MmdClassDiagramParser and MmdFlowchartParser. They put what they read in `diagram`.
+
+Template: `parse:` makes the diagram with `newDiagram`, reads the front matter, then `parseHeader`, then `parseStatements` on every other line, and ends with `endParsing`. A subclass defines `newDiagram`, `parseHeader`, `parseStatements`, `parseStatement` and `unsupportedKeywords`; `scanDirection` and the scanning methods are shared.
 "
 Class {
 	#name : 'MmdParser',
@@ -35,6 +37,13 @@ MmdParser >> directions [
 		  yourself
 ]
 
+{ #category : 'parsing' }
+MmdParser >> endParsing [
+	"Check and complete the diagram once every line is read. Nothing to do by default."
+
+	
+]
+
 { #category : 'scanning' }
 MmdParser >> expectEndOfLine [
 
@@ -52,6 +61,13 @@ MmdParser >> isIdentifierCharacterAt: anInteger [
 	^ character = $- and: [ anInteger < line size and: [ (line at: anInteger + 1) isAlphaNumeric ] ]
 ]
 
+{ #category : 'parsing' }
+MmdParser >> newDiagram [
+	"Answer the empty MmdDiagram I fill."
+
+	^ self subclassResponsibility
+]
+
 { #category : 'lines' }
 MmdParser >> nextLine [
 	"Move to the next line that is neither blank nor a %% comment, positioned on its first character that is not a space. Answer false when there is none."
@@ -64,6 +80,22 @@ MmdParser >> nextLine [
 			self skipSpaces.
 			(self atEnd or: [ self peekString: '%%' ]) ifFalse: [ ^ true ] ].
 	^ false
+]
+
+{ #category : 'parsing' }
+MmdParser >> parse: aString [
+	"Answer the diagram aString describes, or signal an MmdParseError."
+
+	diagram := self newDiagram.
+	lines := aString lines.
+	lineNumber := 0.
+	line := ''.
+	position := 1.
+	self parseFrontMatter.
+	self parseHeader.
+	[ self nextLine ] whileTrue: [ self parseStatements ].
+	self endParsing.
+	^ diagram
 ]
 
 { #category : 'parsing' }
@@ -84,6 +116,27 @@ MmdParser >> parseFrontMatter [
 			(text beginsWith: 'title:') ifTrue: [ diagram title: (text allButFirst: 6) trimBoth ] ].
 	lineNumber := start.
 	self signalError: 'the front matter is not closed with ---' column: 1
+]
+
+{ #category : 'parsing' }
+MmdParser >> parseHeader [
+	"Parse the line naming the kind of diagram, with what may follow it."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'parsing' }
+MmdParser >> parseStatement [
+	"Parse one statement, from its first character that is not a space."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'parsing' }
+MmdParser >> parseStatements [
+	"Parse the statements of the current line."
+
+	^ self subclassResponsibility
 ]
 
 { #category : 'scanning' }
@@ -117,6 +170,16 @@ MmdParser >> restOfLine [
 	rest := line copyFrom: position to: line size.
 	position := line size + 1.
 	^ rest
+]
+
+{ #category : 'scanning' }
+MmdParser >> scanDirection [
+	"Scan TB, TD, BT, LR or RL and answer it as a direction symbol."
+
+	| start word |
+	start := position.
+	word := self scanWhile: [ :character | character isLetter ].
+	^ self directions at: word ifAbsent: [ self signalError: 'expected TB, TD, BT, LR or RL' column: start ]
 ]
 
 { #category : 'scanning' }
@@ -170,4 +233,11 @@ MmdParser >> signalError: aString column: anInteger [
 MmdParser >> skipSpaces [
 
 	self scanWhile: [ :character | character isSeparator ]
+]
+
+{ #category : 'accessing' }
+MmdParser >> unsupportedKeywords [
+	"Answer the statement keywords of my kind of diagram that I do not read yet."
+
+	^ self subclassResponsibility
 ]

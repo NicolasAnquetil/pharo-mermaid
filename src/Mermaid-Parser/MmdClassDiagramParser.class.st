@@ -65,18 +65,9 @@ MmdClassDiagramParser >> memberFrom: aString [
 ]
 
 { #category : 'parsing' }
-MmdClassDiagramParser >> parse: aString [
-	"Answer the MmdClassDiagram aString describes, or signal an MmdParseError."
+MmdClassDiagramParser >> newDiagram [
 
-	diagram := MmdClassDiagram new.
-	lines := aString lines.
-	lineNumber := 0.
-	line := ''.
-	position := 1.
-	self parseFrontMatter.
-	self parseHeader.
-	[ self nextLine ] whileTrue: [ self parseStatement ].
-	^ diagram
+	^ MmdClassDiagram new
 ]
 
 { #category : 'parsing' }
@@ -137,12 +128,8 @@ MmdClassDiagramParser >> parseClassStatement [
 { #category : 'parsing' }
 MmdClassDiagramParser >> parseDirection [
 
-	| start word |
 	self skipSpaces.
-	start := position.
-	word := self scanIdentifier.
-	diagram direction:
-		(self directions at: word ifAbsent: [ self signalError: 'expected TB, BT, LR or RL after "direction"' column: start ]).
+	diagram direction: self scanDirection.
 	self expectEndOfLine
 ]
 
@@ -211,6 +198,13 @@ MmdClassDiagramParser >> parseStatementOnClassNamed: aString [
 	self skipSpaces.
 	self atEnd ifTrue: [ self signalError: 'expected a member after ":"' ].
 	(diagram ensureClassNamed: aString) addMember: (self memberFrom: self restOfLine trimBoth)
+]
+
+{ #category : 'parsing' }
+MmdClassDiagramParser >> parseStatements [
+	"A class diagram holds one statement per line."
+
+	self parseStatement
 ]
 
 { #category : 'scanning' }

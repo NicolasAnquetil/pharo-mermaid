@@ -1,5 +1,5 @@
 "
-I am a Mermaid class diagram (`classDiagram`), as plain objects: my classes (MmdClass) in the order they first appear, the relations between them (MmdRelation), the direction the diagram is laid out in (#TB, #BT, #LR or #RL) and an optional title from the front matter.
+I am a Mermaid class diagram (`classDiagram`), as plain objects: my classes (MmdClass) in the order they first appear, and the relations between them (MmdRelation). My superclass MmdDiagram holds my direction and title.
 
 I know nothing about graphics. Create me from Mermaid text with:
 
@@ -13,10 +13,8 @@ MmdClassDiagram parse: 'classDiagram
 "
 Class {
 	#name : 'MmdClassDiagram',
-	#superclass : 'Object',
+	#superclass : 'MmdDiagram',
 	#instVars : [
-		'title',
-		'direction',
 		'classes',
 		'relations'
 	],
@@ -49,19 +47,6 @@ MmdClassDiagram >> classes [
 	^ classes values
 ]
 
-{ #category : 'accessing' }
-MmdClassDiagram >> direction [
-	"Answer #TB, #BT, #LR or #RL."
-
-	^ direction
-]
-
-{ #category : 'accessing' }
-MmdClassDiagram >> direction: aSymbol [
-
-	direction := aSymbol
-]
-
 { #category : 'adding' }
 MmdClassDiagram >> ensureClassNamed: aString [
 	"Answer my class with this name, adding it first if I have none."
@@ -73,7 +58,6 @@ MmdClassDiagram >> ensureClassNamed: aString [
 MmdClassDiagram >> initialize [
 
 	super initialize.
-	direction := #TB.
 	classes := OrderedDictionary new.
 	relations := OrderedCollection new
 ]
@@ -94,16 +78,4 @@ MmdClassDiagram >> printOn: aStream [
 MmdClassDiagram >> relations [
 
 	^ relations
-]
-
-{ #category : 'accessing' }
-MmdClassDiagram >> title [
-
-	^ title
-]
-
-{ #category : 'accessing' }
-MmdClassDiagram >> title: aString [
-
-	title := aString
 ]

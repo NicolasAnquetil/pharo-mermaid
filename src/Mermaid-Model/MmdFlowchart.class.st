@@ -1,5 +1,5 @@
 "
-I am a Mermaid flowchart (`flowchart` or `graph`), as plain objects: my nodes (MmdFlowNode) in the order they first appear, the links between them (MmdFlowLink), my subgraphs (MmdFlowSubgraph, only the outermost ones; each knows its own), the styles of my `classDef` statements by class name, the direction the chart is laid out in (#TB, #BT, #LR or #RL) and an optional title from the front matter.
+I am a Mermaid flowchart (`flowchart` or `graph`), as plain objects: my nodes (MmdFlowNode) in the order they first appear, the links between them (MmdFlowLink), my subgraphs (MmdFlowSubgraph, only the outermost ones; each knows its own), and the styles of my `classDef` statements by class name. My superclass MmdDiagram holds my direction and title.
 
 I know nothing about graphics. Create me from Mermaid text with:
 
@@ -14,10 +14,8 @@ MmdFlowchart parse: 'flowchart LR
 "
 Class {
 	#name : 'MmdFlowchart',
-	#superclass : 'Object',
+	#superclass : 'MmdDiagram',
 	#instVars : [
-		'title',
-		'direction',
 		'nodes',
 		'links',
 		'subgraphs',
@@ -60,19 +58,6 @@ MmdFlowchart >> defineClass: aString style: aDictionary [
 	(classDefinitions at: aString ifAbsentPut: [ Dictionary new ]) addAll: aDictionary
 ]
 
-{ #category : 'accessing' }
-MmdFlowchart >> direction [
-	"Answer #TB, #BT, #LR or #RL."
-
-	^ direction
-]
-
-{ #category : 'accessing' }
-MmdFlowchart >> direction: aSymbol [
-
-	direction := aSymbol
-]
-
 { #category : 'adding' }
 MmdFlowchart >> ensureNodeWithId: aString [
 	"Answer my node with this id, adding it first if I have none."
@@ -84,7 +69,6 @@ MmdFlowchart >> ensureNodeWithId: aString [
 MmdFlowchart >> initialize [
 
 	super initialize.
-	direction := #TB.
 	nodes := OrderedDictionary new.
 	links := OrderedCollection new.
 	subgraphs := OrderedCollection new.
@@ -159,16 +143,4 @@ MmdFlowchart >> subgraphs [
 	"Answer my outermost subgraphs."
 
 	^ subgraphs
-]
-
-{ #category : 'accessing' }
-MmdFlowchart >> title [
-
-	^ title
-]
-
-{ #category : 'accessing' }
-MmdFlowchart >> title: aString [
-
-	title := aString
 ]

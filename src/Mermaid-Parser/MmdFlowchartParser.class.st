@@ -32,6 +32,20 @@ MmdFlowchartParser >> cleanText: aString [
 	^ text
 ]
 
+{ #category : 'parsing' }
+MmdFlowchartParser >> endParsing [
+
+	openSubgraphs ifNotEmpty: [ self signalError: 'the subgraph "' , openSubgraphs last id , '" is not closed with "end"' column: 1 ].
+	self removeSubgraphNodes
+]
+
+{ #category : 'initialization' }
+MmdFlowchartParser >> initialize [
+
+	super initialize.
+	openSubgraphs := OrderedCollection new
+]
+
 { #category : 'testing' }
 MmdFlowchartParser >> isAtLink [
 
@@ -83,21 +97,9 @@ MmdFlowchartParser >> linkFrom: aString sourceHead: sourceSymbolOrNil targetHead
 ]
 
 { #category : 'parsing' }
-MmdFlowchartParser >> parse: aString [
-	"Answer the MmdFlowchart aString describes, or signal an MmdParseError."
+MmdFlowchartParser >> newDiagram [
 
-	diagram := MmdFlowchart new.
-	lines := aString lines.
-	lineNumber := 0.
-	line := ''.
-	position := 1.
-	openSubgraphs := OrderedCollection new.
-	self parseFrontMatter.
-	self parseHeader.
-	[ self nextLine ] whileTrue: [ self parseStatements ].
-	openSubgraphs ifNotEmpty: [ self signalError: 'the subgraph "' , openSubgraphs last id , '" is not closed with "end"' column: 1 ].
-	self removeSubgraphNodes.
-	^ diagram
+	^ MmdFlowchart new
 ]
 
 { #category : 'parsing' }
@@ -391,15 +393,6 @@ MmdFlowchartParser >> removeSubgraphNodes [
 	diagram allSubgraphs do: [ :subgraph |
 			(diagram nodeWithId: subgraph id ifAbsent: [ nil ]) ifNotNil: [ :node |
 				(node hasLabel or: [ node shape ~= #rectangle ]) ifFalse: [ diagram removeNodeWithId: subgraph id ] ] ]
-]
-
-{ #category : 'scanning' }
-MmdFlowchartParser >> scanDirection [
-
-	| start word |
-	start := position.
-	word := self scanWhile: [ :character | character isLetter ].
-	^ self directions at: word ifAbsent: [ self signalError: 'expected TB, TD, BT, LR or RL' column: start ]
 ]
 
 { #category : 'scanning' }

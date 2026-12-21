@@ -1,7 +1,7 @@
 "
-I draw an MmdFlowchart with Bloc, in the default Mermaid theme: its subgraphs as boxes with their title, its links with their heads and labels, and its nodes in their shapes and styles. MmdFlowchartLayout tells me where they go; I give it the extent of each node and label, which I measure first.
+I am an MmdDiagramElement: I draw an MmdFlowchart with Bloc, in the default Mermaid theme: its subgraphs as boxes with their title, its links with their heads and labels, and its nodes in their shapes and styles. MmdFlowchartLayout tells me where they go; I give it the extent of each node and label, which I measure first.
 
-I am as large as the drawing and do not zoom: `MmdFlowchart>>#openInSpace` shows me in a BlZoomAndPanElement.
+I am as large as the drawing and do not zoom: `MmdDiagram>>#openInSpace` shows me in a BlZoomAndPanElement.
 
 ```
 (MmdFlowchartElement flowchart: (MmdFlowchart parse: 'flowchart LR
@@ -17,7 +17,7 @@ The styles of the nodes (`style`, `classDef`, `class`, `:::`) understand fill, s
 "
 Class {
 	#name : 'MmdFlowchartElement',
-	#superclass : 'BlElement',
+	#superclass : 'MmdDiagramElement',
 	#instVars : [
 		'flowchart',
 		'flowchartLayout'
@@ -25,6 +25,12 @@ Class {
 	#category : 'Mermaid-Bloc',
 	#package : 'Mermaid-Bloc'
 }
+
+{ #category : 'instance creation' }
+MmdFlowchartElement class >> diagramClass [
+
+	^ MmdFlowchart
+]
 
 { #category : 'examples' }
 MmdFlowchartElement class >> example [
@@ -53,13 +59,6 @@ MmdFlowchartElement class >> example [
 MmdFlowchartElement class >> flowchart: aFlowchart [
 
 	^ self new flowchart: aFlowchart
-]
-
-{ #category : 'opening' }
-MmdFlowchartElement class >> openOn: aString [
-	"Parse aString as a Mermaid flowchart and open it in a window where it can be zoomed and panned."
-
-	^ (MmdFlowchart parse: aString) openInSpace
 ]
 
 { #category : 'links' }
@@ -399,12 +398,6 @@ MmdFlowchartElement >> flowchartLayout [
 	^ flowchartLayout
 ]
 
-{ #category : 'theme' }
-MmdFlowchartElement >> fontSize [
-
-	^ 14
-]
-
 { #category : 'nodes' }
 MmdFlowchartElement >> geometryFor: aSymbol extent: anExtent [
 
@@ -413,124 +406,6 @@ MmdFlowchartElement >> geometryFor: aSymbol extent: anExtent [
 	aSymbol = #stadium ifTrue: [ ^ BlStadiumGeometry new ].
 	(#( #circle #doubleCircle ) includes: aSymbol) ifTrue: [ ^ BlEllipseGeometry new ].
 	^ BlRectangleGeometry new
-]
-
-{ #category : 'links' }
-MmdFlowchartElement >> headLengthFor: aWidth [
-
-	^ 6 + (aWidth * 2.5)
-]
-
-{ #category : 'labels' }
-MmdFlowchartElement >> linesOf: aString [
-	"Answer the lines of a Mermaid text: <br> breaks it, other HTML tags are dropped, and a few entities are replaced."
-
-	| text |
-	text := '<br\s*/?>' asRegexIgnoringCase copy: aString replacingMatchesWith: String lf.
-	text := text copyReplaceAll: '\n' with: String lf.
-	text := '<[^>]*>' asRegex copy: text replacingMatchesWith: ''.
-	#( #( '#quot;' '"' ) #( '&quot;' '"' ) #( '&lt;' '<' ) #( '&gt;' '>' ) #( '#lt;' '<' ) #( '#gt;' '>' ) #( '&amp;' '&' )
-	   #( '#amp;' '&' ) ) do: [ :each | text := text copyReplaceAll: each first with: each second ].
-	^ text lines collect: [ :each | each trimBoth ]
-]
-
-{ #category : 'theme' }
-MmdFlowchartElement >> linkColor [
-
-	^ Color fromHexString: '333333'
-]
-
-{ #category : 'theme' }
-MmdFlowchartElement >> linkLabelBackground [
-
-	^ (Color fromHexString: 'E8E8E8') alpha: 0.85
-]
-
-{ #category : 'labels' }
-MmdFlowchartElement >> newLabel: aString color: aColor [
-	"Answer an element with the lines of aString centered one below the other, already measured."
-
-	| label lines |
-	label := BlElement new
-		         layout: BlLinearLayout vertical;
-		         constraintsDo: [ :layoutConstraints |
-				         layoutConstraints horizontal fitContent.
-				         layoutConstraints vertical fitContent ];
-		         yourself.
-	lines := self linesOf: aString.
-	lines ifEmpty: [ lines := #( '' ) ].
-	lines do: [ :each |
-			label addChild: (BlTextElement new
-					 labelMeasurement;
-					 text: (each asRopedText
-							  fontSize: self fontSize;
-							  foreground: aColor;
-							  yourself);
-					 constraintsDo: [ :layoutConstraints | layoutConstraints linear horizontal alignCenter ];
-					 yourself) ].
-	label forceLayout.
-	^ label
-]
-
-{ #category : 'labels' }
-MmdFlowchartElement >> newLinkLabel: aString [
-	"Answer the label of a link: its text on a light background, already measured."
-
-	| label |
-	label := self newLabel: aString color: self textColor.
-	label
-		padding: (BlInsets
-				 top: 1
-				 left: 4
-				 bottom: 1
-				 right: 4);
-		background: self linkLabelBackground;
-		forceLayout.
-	^ label
-]
-
-{ #category : 'drawing' }
-MmdFlowchartElement >> newPolygon: aCollection color: aColor [
-	"Answer an element filling the polygon through the points of aCollection, given in the coordinates of its parent."
-
-	| origin corner |
-	origin := aCollection inject: aCollection first into: [ :min :each | min min: each ].
-	corner := aCollection inject: aCollection first into: [ :max :each | max max: each ].
-	^ BlElement new
-		  geometry: (BlPolygonGeometry vertices: (aCollection collect: [ :each | each - origin ] as: Array));
-		  position: origin;
-		  extent: corner - origin;
-		  background: aColor;
-		  yourself
-]
-
-{ #category : 'drawing' }
-MmdFlowchartElement >> newPolyline: aCollection border: aBorder [
-	"Answer an element drawing an open line through the points of aCollection, given in the coordinates of its parent."
-
-	| margin origin corner |
-	margin := aBorder width + 2.
-	origin := (aCollection inject: aCollection first into: [ :min :each | min min: each ]) - margin.
-	corner := (aCollection inject: aCollection first into: [ :max :each | max max: each ]) + margin.
-	^ BlElement new
-		  geometry: (BlPolylineGeometry vertices: (aCollection collect: [ :each | each - origin ] as: Array));
-		  position: origin;
-		  extent: corner - origin;
-		  border: aBorder;
-		  outskirts: BlOutskirts centered;
-		  yourself
-]
-
-{ #category : 'theme' }
-MmdFlowchartElement >> nodeFill [
-
-	^ Color fromHexString: 'ECECFF'
-]
-
-{ #category : 'theme' }
-MmdFlowchartElement >> nodeStroke [
-
-	^ Color fromHexString: '9370DB'
 ]
 
 { #category : 'styles' }
@@ -613,29 +488,6 @@ MmdFlowchartElement >> shorten: aPoint from: anotherPoint forHead: aSymbolOrNil 
 	^ aPoint - (direction normalized * length)
 ]
 
-{ #category : 'links' }
-MmdFlowchartElement >> smooth: aCollection [
-	"Answer points along a Catmull-Rom spline through the points of aCollection: a smooth curve that goes through each of them, the label of a link included."
-
-	| controls points |
-	aCollection size <= 2 ifTrue: [ ^ aCollection asArray ].
-	controls := { aCollection first } , aCollection asArray , { aCollection last }.
-	points := OrderedCollection with: aCollection first.
-	1 to: controls size - 3 do: [ :index |
-			| p0 p1 p2 p3 |
-			p0 := controls at: index.
-			p1 := controls at: index + 1.
-			p2 := controls at: index + 2.
-			p3 := controls at: index + 3.
-			1 to: 10 do: [ :step |
-					| t |
-					t := step / 10.0.
-					points add:
-						p1 * 2 + (p2 - p0 * t) + (p0 * 2 - (p1 * 5) + (p2 * 4) - p3 * (t raisedTo: 2))
-						+ (p1 * 3 - p0 - (p2 * 3) + p3 * (t raisedTo: 3)) / 2 ] ].
-	^ points asArray
-]
-
 { #category : 'theme' }
 MmdFlowchartElement >> subgraphFill [
 
@@ -646,10 +498,4 @@ MmdFlowchartElement >> subgraphFill [
 MmdFlowchartElement >> subgraphStroke [
 
 	^ Color fromHexString: 'AAAA33'
-]
-
-{ #category : 'theme' }
-MmdFlowchartElement >> textColor [
-
-	^ Color fromHexString: '333333'
 ]
